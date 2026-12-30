@@ -11,6 +11,7 @@ ComfyUI custom node package. This custom node features multiple practical functi
    ```
 - Start up ComfyUI.
 # NOTICE
+- V3.6.0 Add the HuanLing GPT Image node.
 - V3.5.0 Add the ToAPIs GPT Image 2 VIP node.
 - V3.4.3 Fix Python 3.13/Lexicon loading, loguru fallback, and Jimeng SDK import errors.
 - V3.4.2 RunningHUB LLM node supports multiple image inputs.
@@ -287,4 +288,15 @@ ComfyUI custom node package. This custom node features multiple practical functi
 > - The generation interface is asynchronous. The node submits a task and then polls it, so `timeout` and `poll_interval` control the total wait and the polling cadence.
 >
 > </details>
-
+### HuanLing GPT Image
+> HuanLing GPT Image node following the async Images API flow: submit task, poll task, download results.
+> <details>
+> <summary>See More Information</summary>
+>
+> - Fill in the `api_key` from your HuanLing image group, or leave it empty and set `HUANLING_IMAGE_API_KEY` (or `HUANLING_API_KEY`). `api_base` defaults to `https://api.huanling.icu/v1`; leave it empty to use `HUANLING_IMAGE_API_BASE` (or `HUANLING_API_BASE`).
+> - The model list is loaded dynamically from `GET /v1/images/models` for the current API key group. The node does not ship a default model list; after entering the key, right-click to refresh the list and select a model.
+> - `ratio` takes precedence over `size` and custom dimensions when it is not `none`; `resolution` (`1K` / `2K`) then decides the actual pixel size. When `ratio` is `none`, `size` is used (`auto`, `1024x1024`, `1536x1024`, `1024x1536`, or `custom` with `custom_width` / `custom_height`).
+> - With no reference image connected, the node calls `/v1/images/generations/async`; with reference images it calls `/v1/images/edits/async` using multipart upload (`image` for one image, repeated `image[]` for multiple images, up to 5 images).
+> - The node submits the task, polls `task_id` / `poll_url` until completion, and returns every image in `result.data`. The `response` output includes `task_id`, billing and warnings. On timeout, keep the `task_id` from the error and query it later; do not resubmit blindly.
+>
+> </details>
